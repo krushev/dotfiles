@@ -146,4 +146,6 @@ button:hover {
 
 #custom-stasis {
   color: @lavender;
+  margin-left: 0;
+  margin-right: 6;
 }
