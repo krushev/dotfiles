@@ -8,21 +8,35 @@ debounce_seconds  4
 notify_seconds    5
 
 default:
-  # Optional: listen for loginctl lock/unlock-session signals (default false)
-  # NOTE: this only updates internal state when lock/unlock signals are received;
-  # it does not actually run your locker command.
-  #enable_loginctl true
+  # Optional: listen for login1 sleep/wake state (default false).
+  # Lock tracking uses LockedHint automatically, with the locker process as a
+  # fallback; this setting does not run or select your locker command.
+  #enable_loginctl_integration true
 
-  # Optional: listen for session D-Bus inhibit traffic (default true).
+  # Optional: listen for session D-Bus inhibit traffic and blocking login1
+  # idle inhibitors (default true).
   # This gate is not browser-only: browsers, Steam, and other desktop apps can
   # request inhibit through standard D-Bus/portal paths.
   # Browser/media-tab inhibit lives here, not under monitor_media.
-  # Disable this only if you explicitly do not want D-Bus inhibit requests
-  # to pause idle progression.
+  # login1 idle inhibitors block only automatic suspend, leaving earlier plan
+  # actions such as lock and DPMS available.
+  # Disable this only if you explicitly do not want D-Bus inhibitors honored.
   #enable_dbus_inhibit false
 
   # Optional: run before suspending (e.g., ensure lock is up)
   #pre_suspend_command "swaylock"
+
+  # Count controller buttons/sticks/triggers as activity (needs device read access).
+  monitor_gamepad true
+
+  # Automatically pause idle while games are running; no per-game rules needed.
+  monitor_games true
+  game_blacklist [ ]
+  # Optional fallback: executable names, app IDs, installation paths, or regexes.
+  extra_games [ ]
+
+  # Keep the historical lid pause; false starts the plan when the lid closes.
+  pause_on_lid_close true
 
   # Non-browser media/audio inhibit only. Browser/media-tab inhibit is handled
   # by enable_dbus_inhibit above.
@@ -32,14 +46,51 @@ default:
   # Optional: ignore these media sources for media inhibit (case-insensitive)
   #media_blacklist ["spotify"]
 
+  # Media sources that allow lock/DPMS but block automatic suspend while playing.
+  # Other eligible media sources pause the full idle plan.
+  suspend_inhibit_media [ ]
+
   # Debounce window in seconds before starting the plan (default 0)
-  debounce_seconds debounce_seconds
+  #debounce_seconds debounce_seconds
 
   # Notify when resuming from IPC pause (e.g., `stasis pause 1h`)
-  notify_on_unpause true
+  #notify_on_unpause true
 
   # Global gate: notifications before steps only happen if this is true
-  notify_before_action true
+  #notify_before_action true
+
+  # Icon name/path for Stasis-generated notifications. Defaults to "stasis".
+  # Set to "" to disable the default icon, or override per step.
+  #notification_icon "dialog-warning"
+
+  # App/process inhibit patterns (strings or regex literals)
+  inhibit_apps [
+    "vlc"
+    "mpv"
+    r"steam_app_.*"
+  ]
+
+  # App/process patterns that block only automatic suspend. The remaining
+  # suspend timeout resumes after the last matching app exits.
+  suspend_inhibit_apps [ ]
+
+  # -----------------------------
+  # Hardware low-power mode
+  #
+  # After the DPMS (display-off) step fires, Stasis can apply conservative
+  # power-saving to supported hardware (GPU runtime PM, amdgpu DPM). Everything
+  # it changes is snapshotted and restored EXACTLY on any resume path.
+  #
+  # Requires write access to GPU sysfs power-control files. On most distros you
+  # need either elevated privileges or a udev rule, e.g.:
+  #   /etc/udev/rules.d/99-stasis-gpu-pm.rules:
+  #   SUBSYSTEM=="pci", KERNEL=="0000:01:00.0", ATTR{power/control}="auto"
+  # (adjust the PCI address to your GPU; check `lspci -D`)
+  #
+  # If Stasis can't write a file, it skips it and logs a message.
+  # -----------------------------
+  #low_power_when_idle false
+  #low_power_when_idle_timeout 10
 
   # For laptops:
   #
@@ -59,13 +110,6 @@ default:
   #
   #lid_close_action "lock-screen"
   #lid_open_action "wake"
-
-  # App/process inhibit patterns (strings or regex literals)
-  inhibit_apps [
-    "vlc"
-    "mpv"
-    r"steam_app_.*"
-  ]
 
   lock_screen:
     timeout lock_after
@@ -111,26 +155,26 @@ default:
 #    end
   end
 
-  # Laptop-specific: Battery power settings (aggressive power saving)
-  on_battery:
+  # Laptop plan: Battery power (aggressive)
+  battery:
     brightness:
       timeout 60 # 1 minute(s)
       command "brightnessctl set 30%"
     end
 
     dpms:
-      timeout 30 # 30 = 30 second(s) after brightness
+      timeout 30 # 30 second(s) after brightness
       command "niri msg action power-off-monitors"
-      resume-command "niri msg action power-on-monitors"
+      resume_command "niri msg action power-on-monitors"
     end
 
     lock_screen:
-      timeout 60 # 60 = 1 minute(s) after dpms
+      timeout 60 # 1 minute(s) after dpms
       command "swaylock -e -c 000000 --image $(find $HOME/.config/backgrounds/ -type f | shuf -n 1)"
     end
 
 #    suspend:
-#      timeout 120 # 120 = 2 minute(s) after lock
+#      timeout 120 # 2 minute(s) after lock
 #      command "systemctl suspend"
 #    end
   end
