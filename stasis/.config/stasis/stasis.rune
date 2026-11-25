@@ -130,31 +130,6 @@ default:
 #    command "systemctl suspend"
 #  end
 
-  # Laptop-specific: AC power settings (relaxed timeouts)
-  on_ac:
-    brightness:
-      timeout 300 # 300 = 5 minute(s)
-      command "brightnessctl set 50%"
-    end
-
-    dpms:
-      timeout 120 # i120 = 2 minute(s) after brightness
-      command "niri msg action power-off-monitors"
-      resume-command "niri msg action power-on-monitors"
-    end
-
-    lock_screen:
-      timeout 180 # 180 = 3 minute(s) after dpms
-      # command "swaylock"
-      command "swaylock -e -c 000000 --image $(find $HOME/.config/backgrounds/ -type f | shuf -n 1)"
-    end
-
-#    suspend:
-#      timeout 600 # 600 = 10 minute(s) after lock
-#      command "systemctl suspend"
-#    end
-  end
-
   # Laptop plan: Battery power (aggressive)
   battery:
     brightness:
