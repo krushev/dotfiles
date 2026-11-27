@@ -6,7 +6,7 @@
 // Remember to uncomment the node by removing "/-"!
 output "eDP-1" {
   // Uncomment this line to disable this output.
-  off
+//  off
 
   // Resolution and, optionally, refresh rate of the output.
   // The format is "<width>x<height>" or "<width>x<height>@<refresh rate>".
@@ -14,7 +14,7 @@ output "eDP-1" {
   // for the resolution.
   // If the mode is omitted altogether or is invalid, niri will pick one automatically.
   // Run `niri msg outputs` while inside a niri instance to list all outputs and their modes.
-  mode "2560x1440@120.030"
+ // mode "2560x1440@120.030"
 
   // You can use integer or fractional scale, for example use 1.5 for 150% scale.
   scale 1
@@ -32,5 +32,5 @@ output "eDP-1" {
   // so to put another output directly adjacent to it on the right, set its x to 1920.
   // If the position is unset or results in an overlap, the output is instead placed
   // automatically.
-  position x=2560 y=0
+//  position x=2560 y=0
 }
