@@ -19,26 +19,23 @@ mode="$1"
 
 case $mode in
     "region")
-        grim -g "$(slurp)" - | swappy -f -
+        # grim -g "$(slurp)" - | swappy -f -
+		grim -g "$(slurp -c '#ff0000ff')" -t ppm - | tensaku --initial-tool arrow --filename - --output-filename ~/Pictures/Screenshots/tensaku-$(date '+%Y%m%d-%H:%M:%S').png
         ;;
     "window")
       case "${XDG_CURRENT_DESKTOP:-}" in
-        niri)     grim -g "$(niri msg -j focused-window | jq -r '.["visible-geometry"] | "\(.x),\(.y) \(.width)x\(.height)"')" - | swappy -f - ;;
-        Hyprland) grim -g "$(hyprctl activewindow -j | jq -r ' "\(.at[0] | floor),\(.at[1] | floor) \(.size[0] | floor)x\(.size[1] | floor)" ')" - | swappy -f - ;;
-        sway)     grim -g "$(swaymsg -t get_tree | jq -j '.. | select(.type?) | select(.focused).rect | "\(.x),\(.y) \(.width)x\(.height)"')" - | swappy -f - ;;
+        niri)     niri msg action screenshot-window --write-to-disk=false && sleep 0.3 && wl-paste --type image/png | tensaku --initial-tool arrow --filename - --output-filename ~/Pictures/Screenshots/tensaku-$(date '+%Y%m%d-%H:%M:%S').png ;;
         *)        echo "Unknown or unset" ;;
       esac
         ;;
     "output")
       case "${XDG_CURRENT_DESKTOP:-}" in
-        niri)     grim -o "$(niri msg -j outputs | jq -r '.[] | select(.focused) | .name')" - | swappy -f - ;;
-        Hyprland) grim -o "$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name' | head -n1)" - | swappy -f - ;;
-        sway)     grim -o $(swaymsg -t get_outputs | jq -r '.[] | select(.focused) | .name') - | swappy -f - ;;
+        niri)     niri msg action screenshot-screen --write-to-disk=false && sleep 0.3 && wl-paste --type image/png | tensaku --initial-tool arrow --filename - --output-filename ~/Pictures/Screenshots/tensaku-$(date '+%Y%m%d-%H:%M:%S').png ;;
         *)        echo "Unknown or unset" ;;
       esac
         ;;
     "all")
-        grim - | swappy -f -
+        grim - | tensaku --initial-tool arrow --filename - --output-filename ~/Pictures/Screenshots/tensaku-$(date '+%Y%m%d-%H:%M:%S').png
         ;;
     *)
         echo >&2 "unsupported command \"$mode\""
