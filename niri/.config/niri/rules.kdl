@@ -31,6 +31,7 @@ window-rule {
   match app-id="pavucontrol$"
   match app-id="galculator$"
   match app-id="dev.tensaku.Tensaku$"
+  match app-id="dev.noctalia.luciole$"
   open-floating true
   default-window-height { proportion 0.5; }
   default-column-width { proportion 0.5; }

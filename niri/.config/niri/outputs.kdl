@@ -34,3 +34,10 @@ output "eDP-1" {
   // automatically.
 //  position x=2560 y=0
 }
+
+//output "HDMI-A-1" {
+  // This is the primary monitor
+//  focus-at-startup
+//  position x=1920 y=0
+//  scale 1.0
+//}
