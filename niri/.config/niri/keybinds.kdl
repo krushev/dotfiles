@@ -38,10 +38,11 @@ binds {
 
   // Noctalia settings
   Mod+V     { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
-  Mod+Alt+S { spawn "noctalia" "msg" "settings-toggle"; }
+  Mod+Shift+S { spawn "noctalia" "msg" "settings-toggle"; }
   Mod+Alt+L { spawn "noctalia" "msg" "session lock"; }
   Mod+Space { spawn "noctalia" "msg" "panel-toggle launcher"; }
   Mod+Alt+E { spawn "noctalia" "msg" "panel-toggle" "session"; }
+  Mod+X     { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
 
   // Mod+Space hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
 
