@@ -72,7 +72,8 @@ default:
 
   lock_screen:
     timeout lock_after
-    command "swaylock -e -c 000000 --image $(find $HOME/.config/backgrounds/ -type f | shuf -n 1)"
+    #command "swaylock -e -c 000000 --image $(find $HOME/.config/backgrounds/ -type f | shuf -n 1)"
+    command "noctalia msg session lock"
     resume_command "notify-send 'Welcome back $env.USER'"
     notification "Locking soon"
     notify_seconds_before notify_seconds
